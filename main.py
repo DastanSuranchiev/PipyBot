@@ -3,12 +3,12 @@ from aiogram.types import Message, FSInputFile
 from aiogram.filters import Command
 import asyncio
 import logging
+from decouple import config
 
 
-token_bot = '9048736451:AAGaAqIvdXqXm8mWd79V75VQpjnDQz1etD8'
-
-bot = Bot(token = token_bot)
-
+TOKEN = config("BOT_TOKEN")
+bot = Bot(token = TOKEN)
+print(TOKEN)
 router = Router()
 
 

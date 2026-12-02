@@ -1,8 +1,33 @@
-venv/
+# Virtual environment
 .venv/
+venv/
 venv_old/
+
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.sqlite3
+
+# IDE
 .vscode/
 .idea/
+
+# Logs
+*.log
+
+# Tests cache
+.pytest_cache/
+
+# Build files
+build/
+dist/
+*.egg-info/
