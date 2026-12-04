@@ -61,4 +61,77 @@ async def add_task_fon(message: Message, state: FSMContext):
 
 
 
+class AddDrink(StatesGroup):
+    name = State()
+    description = State()
+    price = State()
+    photo = State()
 
+
+@router_fsm.message(Command("add_drink"))
+async def start_fsm(message: Message, state: FSMContext):
+    await message.answer("Введите название напитка:")
+    await state.set_state(AddDrink.name)
+
+
+@router_fsm.message(AddDrink.name)
+async def add_name(message: Message, state: FSMContext):
+
+    if message.text is None:
+        await message.answer("Введите название напитка текстом!")
+        return
+
+    await state.update_data(name=message.text)
+    await message.answer("Введите цену напитка:")
+    await state.set_state(AddDrink.price)
+
+
+@router_fsm.message(AddDrink.price)
+async def add_price(message: Message, state: FSMContext):
+
+    if not message.text or not message.text.isdecimal():
+        await message.answer("Введите цену целым числом!")
+        return
+
+    if int(message.text) <= 0:
+        await message.answer("Цена должна быть больше нуля!")
+        return
+
+    await state.update_data(price=int(message.text))
+    await message.answer("Введите описание напитка:")
+    await state.set_state(AddDrink.description)
+
+
+@router_fsm.message(AddDrink.description)
+async def add_description(message: Message, state: FSMContext):
+
+    if message.text is None:
+        await message.answer(" Введите описание текстом!")
+        return
+
+    await state.update_data(description=message.text)
+    await message.answer("Отправьте фото напитка:")
+    await state.set_state(AddDrink.photo)
+
+
+@router_fsm.message(AddDrink.photo)
+async def add_photo(message: Message, state: FSMContext):
+
+    if not message.photo:
+        await message.answer("тправьте именно фотографию!")
+        return
+
+    await state.update_data(photo=message.photo[-1].file_id)
+
+    data = await state.get_data()
+
+    print(f"ID фото - {data['photo']}")
+
+    await message.answer_photo(
+        photo=data["photo"],
+        caption=f"Название — {data['name']}\n"
+                f"Цена — {data['price']} сом\n"
+                f"Описание — {data['description']}"
+    )
+
+    await state.clear()
