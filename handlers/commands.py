@@ -11,6 +11,8 @@ router_commands = Router()
 @router_commands.message(Command('start'))
 async def start_header(message: Message):
     await message.answer('Салам алейкум', reply_markup=buttons.about_keyboard)
+    await message.answer(f'Привет. Твой телеграм ID - {message.from_user.id}')
+
 
 @router_commands.message(Command('mem'))
 async def mem_handler(message: Message):
@@ -39,6 +41,7 @@ async def all_commands(message: Message):
                          '/time - отправляет точную дату и время\n'
                          '/random - выводит рандомное число до 100')
 
+ 
 @router_commands.message(F.text == 'пока')
 async def poka(message: Message):
     await message.answer('До встречи!')

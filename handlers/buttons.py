@@ -16,7 +16,7 @@ main_buttons = ReplyKeyboardMarkup(
     ],
     resize_keyboard=True
 )
-
+   
 
 
 about_keyboard = InlineKeyboardMarkup(

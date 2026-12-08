@@ -3,6 +3,7 @@ from aiogram.types import Message
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+from database import db
 
 router_fsm = Router()
 
@@ -133,5 +134,5 @@ async def add_photo(message: Message, state: FSMContext):
                 f"Цена — {data['price']} сом\n"
                 f"Описание — {data['description']}"
     )
-
+    await db.add_drinks_db(name=data['name'], price=data['price'], description=data['description'], photo=data['photo'])
     await state.clear()
