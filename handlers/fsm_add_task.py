@@ -3,29 +3,31 @@ from aiogram.types import Message
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from database import db
-
+from database.drinks_db import db
+from database.tasks_db import db
 router_fsm = Router()
 
 class AddTask(StatesGroup):
     task_name = State()
     description = State()
     deadline = State()
+    duration = State()
+    task_id = State()
     task_fon = State()
 
 
 @router_fsm.message(Command('add_task'))
 async def start_fsm(message: Message, state: FSMContext):
-    await message.answer("Введите название задачи:")
-    await state.set_state(AddTask.task_name) 
-
+    await message.answer('Введите название задачи:')
+    await state.set_state(AddTask.task_name)
 
 
 @router_fsm.message(AddTask.task_name)
 async def add_task_name(message: Message, state: FSMContext):
     await state.update_data(task_name=message.text)
-    await message.answer('Введите описание товару')
+    await message.answer('Введите описание задачи')
     await state.set_state(AddTask.description)
+
 
 @router_fsm.message(AddTask.description)
 async def add_description(message: Message, state: FSMContext):
@@ -33,9 +35,24 @@ async def add_description(message: Message, state: FSMContext):
     await message.answer('Введите дедлайн')
     await state.set_state(AddTask.deadline)
 
+
 @router_fsm.message(AddTask.deadline)
 async def add_deadline(message: Message, state: FSMContext):
     await state.update_data(deadline=message.text)
+    await message.answer('Введите продолжительность задачи')
+    await state.set_state(AddTask.duration)
+
+
+@router_fsm.message(AddTask.duration)
+async def add_duration(message: Message, state: FSMContext):
+    await state.update_data(duration=message.text)
+    await message.answer('Введите ID задачи')
+    await state.set_state(AddTask.task_id)
+
+
+@router_fsm.message(AddTask.task_id)
+async def add_task_id(message: Message, state: FSMContext):
+    await state.update_data(task_id=message.text)
     await message.answer('Добавьте фон для задачи')
     await state.set_state(AddTask.task_fon)
 
@@ -46,19 +63,27 @@ async def add_task_fon(message: Message, state: FSMContext):
 
     data = await state.get_data()
 
-    print(f"ID фото - {data['task_fon']}")
-
     await message.answer_photo(
         photo=data['task_fon'],
         caption=(
             f"Название задачи — {data['task_name']}\n"
             f"Описание задачи — {data['description']}\n"
-            f"Дедлайн — {data['deadline']}"
+            f"Дедлайн — {data['deadline']}\n"
+            f"Продолжительность — {data['duration']}\n"
+            f"ID задачи — {data['task_id']}"
         )
     )
 
-    await state.clear()
+    await db.add_task_db(
+        name=data['task_name'],
+        photo=data['task_fon'],
+        description=data['description'],
+        deadline=data['deadline'],
+        duration=data['duration'],
+        task_id=data['task_id']
+    )
 
+    await state.clear()
 
 
 

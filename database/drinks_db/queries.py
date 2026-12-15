@@ -10,3 +10,5 @@ table_drinks = """
 """
 
 insert_drinks = "INSERT INTO drinks(name, price, description, photo) VALUES (?,?,?,?)"
+
+

@@ -1,5 +1,5 @@
 import aiosqlite
-from database import queries
+from database.drinks_db import queries
 
 path_db = "database/bot.db"
 

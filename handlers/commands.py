@@ -2,7 +2,7 @@ from aiogram import  Router, F
 from aiogram.types import Message, FSInputFile, CallbackQuery
 from aiogram.filters import Command
 from handlers import buttons
-
+from database.tasks_db import db
 
 
 router_commands = Router()
@@ -56,3 +56,20 @@ async def about(callback: CallbackQuery):
         "насладиться вкусным кофе и свежими десертами"
     )
     await callback.answer()
+
+
+@router_commands.message(Command('tasks'))
+async def get_tasks(message: Message):
+    tasks = await db.get_task()
+
+    for name, photo, description, deadline, duration, task_id in tasks:
+        await message.answer_photo(
+            photo=photo,
+            caption=(
+                f"Название — {name}\n"
+                f"Описание — {description}\n"
+                f"Дедлайн — {deadline}\n"
+                f"Продолжительность — {duration}\n"
+                f"ID задачи — {task_id}"
+            )
+        )

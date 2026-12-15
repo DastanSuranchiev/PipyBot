@@ -10,7 +10,8 @@ main_buttons = ReplyKeyboardMarkup(
         KeyboardButton(text='/random'),
         KeyboardButton(text='/add_task'),
         KeyboardButton(text='/menu'),
-        KeyboardButton(text='/add_drink')
+        KeyboardButton(text='/add_drink'),
+        KeyboardButton(text='/tasks')
         
         ]
     ],
