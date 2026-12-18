@@ -30,3 +30,9 @@ get_task = """
     FROM tasks pr
     INNER JOIN tasks_detail prd on pr.task_id = prd.task_id;
 """
+
+
+update_task = 'UPDATE {table} SET {field} = ? WHERE task_id = ?'
+
+
+delete_task = 'DELETE FROM {table} WHERE task_id = ?'

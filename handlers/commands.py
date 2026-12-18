@@ -1,8 +1,9 @@
-from aiogram import  Router, F 
+from aiogram import Router, F 
 from aiogram.types import Message, FSInputFile, CallbackQuery
 from aiogram.filters import Command
 from handlers import buttons
 from database.tasks_db import db
+from database.books_db import db
 
 
 router_commands = Router()
@@ -53,7 +54,8 @@ async def poka(message: Message):
 async def about(callback: CallbackQuery):
     await callback.message.answer(
         "Наше кафе — уютное место, где можно "
-        "насладиться вкусным кофе и свежими десертами"
+        "насладиться вкусным кофе и свежими десертами",
+        
     )
     await callback.answer()
 
@@ -71,5 +73,55 @@ async def get_tasks(message: Message):
                 f"Дедлайн — {deadline}\n"
                 f"Продолжительность — {duration}\n"
                 f"ID задачи — {task_id}"
+            ),
+            reply_markup=buttons.task_action(task_id=task_id),
+            
+        )
+
+
+
+
+@router_commands.callback_query(F.data.startswith('delete:'))
+async def delete_task(callback: CallbackQuery):
+    task_id = int(callback.data.split(':')[1])
+    await callback.message.edit_reply_markup(reply_markup=buttons.confirm_delete(task_id))
+    await callback.message.answer('Вы действительно хотите удалить задачу?')
+    await callback.answer()
+
+
+@router_commands.callback_query(F.data.startswith('confirm_delete:'))
+async def confirm_delete_task(callback: CallbackQuery):
+    task_id = int(callback.data.split(':')[1])
+    await db.delete_task_db(task_id)
+    await callback.message.answer('Задача успешно удалена!')
+    await callback.message.delete()
+    await callback.answer()
+
+
+@router_commands.callback_query(F.data.startswith('cancel_delete:'))
+async def cancel_delete_task(callback: CallbackQuery):
+    task_id = int(callback.data.split(':')[1])
+    await callback.message.edit_reply_markup(reply_markup=buttons.task_action(task_id))
+    await callback.message.answer('Удаление отменено!')
+    await callback.answer()
+
+
+
+@router_commands.message(Command('books'))
+async def get_books(message: Message):
+    books = await db.get_book()
+
+    if not books:
+        await message.answer("База данных книг пуста!")
+        return
+
+    for name, author, genre, book_id in books:
+        await message.answer(
+            text=(
+                f"КНИГА\n\n"
+                f"Номер книги — {book_id}\n"
+                f"Название — {name}\n"
+                f"Автор — {author}\n"
+                f"Жанр — {genre}"
             )
         )
